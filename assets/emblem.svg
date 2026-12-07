@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="Spin a Saber">
+  <!-- an original mark: a crystal seated in a ringed hilt -->
+  <circle cx="16" cy="16" r="13.5" fill="none" stroke="#a9824b" stroke-width="1.5"/>
+  <circle cx="16" cy="16" r="9.5" fill="none" stroke="#6f5733" stroke-width="1"/>
+  <path d="M16 5.5 L19.5 16 L16 26.5 L12.5 16 Z" fill="#d9a441"/>
+  <path d="M16 5.5 L16 26.5" stroke="#121416" stroke-width="1"/>
+  <rect x="9" y="15.2" width="14" height="1.6" fill="#a9824b"/>
+</svg>

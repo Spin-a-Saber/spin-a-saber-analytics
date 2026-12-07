@@ -1,0 +1,5 @@
+# Supabase CLI settings for this project (only needed if you deploy with the CLI).
+# The ingest function checks its own key, so Supabase's JWT check must be off for it:
+# Roblox servers have no Supabase login.
+[functions.ingest]
+verify_jwt = false

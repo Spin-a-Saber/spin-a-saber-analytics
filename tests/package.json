@@ -1,0 +1,12 @@
+{
+  "name": "sas-analytics-tests",
+  "private": true,
+  "type": "module",
+  "description": "Checks for the Spin a Saber analytics database, ingest validation and a real Studio batch",
+  "scripts": {
+    "test": "node sql.test.mjs && node validate.test.mjs && node studio-batch.test.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}
