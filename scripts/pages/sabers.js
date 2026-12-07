@@ -8,7 +8,7 @@ export default {
     if (!d.sabers.length) return empty("No game config yet", "The game sends its saber list when a server starts. Start a server, then refresh.");
     const best = (s) => Math.max(0, ...s.chances.map((c) => c.chance));
     const open = (s) => drawer(s.name,
-      h("p", {}, chip(s.rarity, L.rarityColor(s.rarity)), h("span", { class: "dim" }, ` · earns $${short(s.income)}/s on a bench`)),
+      h("p", {}, chip(s.rarity, L.rarityColor(s.rarity)), h("span", { class: "dim" }, `, earns $${short(s.income)}/s on a bench`)),
       h("dl", { class: "kv" },
         h("dt", {}, "Pulled in range"), h("dd", {}, whole(s.n)),
         h("dt", {}, "First discoveries in range"), h("dd", {}, whole(s.discovered)),
@@ -17,7 +17,7 @@ export default {
         h("dt", {}, "Last pulled"), h("dd", {}, s.last_seen ? when(s.last_seen) : "–"),
         h("dt", {}, "Modifiers seen"), h("dd", {}, s.modifiers.length ? s.modifiers.map(L.modName).join(", ") : "none")),
       h("h3", {}, "Drops from"),
-      s.chances.length ? h("ul", { class: "feed" }, [...s.chances].sort((a, b) => b.chance - a.chance).map((c) => h("li", {}, h("span", {}, L.cacheName(c.cache)), h("span", { class: "num" }, `${c.chance}% · ${oneIn(c.chance)}`))))
+      s.chances.length ? h("ul", { class: "feed" }, [...s.chances].sort((a, b) => b.chance - a.chance).map((c) => h("li", {}, h("span", {}, L.cacheName(c.cache)), h("span", { class: "num" }, `${c.chance}% (${oneIn(c.chance)})`))))
         : h("p", { class: "dim" }, "Not in any cache (event or reward only)."));
     return panel(`${d.sabers.length} sabers`, `From game config ${d.config_version}. Click a row for details.`,
       dataTable([

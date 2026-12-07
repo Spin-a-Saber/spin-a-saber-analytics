@@ -64,12 +64,67 @@ export function ago(ts) {
 export const titleCase = (s) => String(s || "").replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 // ------------------------------------------------------------------ building blocks
-export function metric(label, value, sub) {
-  return h("div", { class: "metric" }, h("div", { class: "label" }, label), h("div", { class: "value" }, value), sub ? h("div", { class: "sub" }, sub) : null);
+// change: { now, before } -> a "+12%" badge against the previous period of the same length
+export function metric(label, value, sub, change) {
+  return h("div", { class: "metric" },
+    h("div", { class: "top" }, h("div", { class: "label" }, label), change ? badge(change.now, change.before) : null),
+    h("div", { class: "value" }, value), sub ? h("div", { class: "sub" }, sub) : null);
+}
+export function badge(now, before) {
+  if (!(before > 0)) return null;
+  const d = Math.round(((now - before) / before) * 100);
+  const text = d === 0 ? "0%" : (d > 0 ? "↑ +" : "↓ ") + d + "%";
+  return h("span", { class: "badge" + (d > 0 ? " up" : d < 0 ? " down" : ""), title: "Compared with the previous period of the same length" }, text);
 }
 
+// href: optional page link, shown as the round arrow button in the corner
 export function panel(title, note, ...body) {
-  return h("section", { class: "panel" }, h("div", { class: "panel-head" }, h("div", {}, h("h2", {}, title), note ? h("p", {}, note) : null)), ...body);
+  return linkPanel(title, note, null, ...body);
+}
+export function linkPanel(title, note, href, ...body) {
+  return h("section", { class: "panel" },
+    h("div", { class: "panel-head" },
+      h("div", {}, h("h2", {}, title), note ? h("p", {}, note) : null),
+      href ? h("a", { class: "icon-btn", href, "aria-label": "Open " + title }, svgIcon("M7 17L17 7M9 7h8v8")) : null),
+    ...body);
+}
+
+// tall blocks on a hatched track: [{ name, value (0-1), label, color }]
+export function blocks(items) {
+  return h("div", { class: "blocks", role: "img", "aria-label": items.map((i) => `${i.name}: ${i.label}`).join(", ") },
+    items.map((i) => {
+      const pctH = Math.max(6, Math.min(100, i.value * 100));
+      const low = pctH < 22; // too short to hold its label: the label sits just above it
+      return h("div", { class: "block" },
+        h("div", { class: "track" },
+          h("div", { class: "fill" + (i.light ? " light" : ""), style: { height: pctH + "%", background: i.color } }, low ? null : i.label),
+          low ? h("span", { class: "above", style: { bottom: `calc(${pctH}% + 8px)` } }, i.label) : null),
+        h("div", { class: "name" }, i.name));
+    }));
+}
+
+// semicircle gauge: value of max, with a hatched remainder
+export function gauge(value, max, valueText, sub) {
+  const ns = "http://www.w3.org/2000/svg";
+  const share = max > 0 ? Math.min(1, value / max) : 0;
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 200 112");
+  svg.setAttribute("aria-hidden", "true");
+  const arc = (stroke, dash, extra = {}) => {
+    const p = document.createElementNS(ns, "path");
+    p.setAttribute("d", "M 14 100 A 86 86 0 0 1 186 100");
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", stroke);
+    p.setAttribute("stroke-width", "14");
+    p.setAttribute("stroke-linecap", "round");
+    p.setAttribute("pathLength", "100");
+    if (dash) p.setAttribute("stroke-dasharray", dash);
+    for (const [k, v] of Object.entries(extra)) p.setAttribute(k, v);
+    return p;
+  };
+  svg.append(arc("#1f1f1f"), arc("rgba(255,255,255,0.08)", "1 2.2"), arc("var(--good)", `${Math.max(0.5, share * 100)} 200`));
+  return h("div", { class: "gauge", role: "img", "aria-label": `${valueText} ${sub ?? ""}` }, svg,
+    h("div", { class: "read" }, h("div", { class: "value" }, valueText), sub ? h("div", { class: "sub" }, sub) : null));
 }
 
 export function empty(title, text) {
@@ -80,7 +135,7 @@ export function errorState(text, retry) {
 }
 export function skeleton() {
   return h("div", {},
-    h("div", { class: "metrics" }, [1, 2, 3, 4, 5].map(() => h("div", { class: "skeleton", style: { height: "78px" } }))),
+    h("div", { class: "metrics" }, [1, 2, 3, 4, 5].map(() => h("div", { class: "skeleton", style: { height: "104px" } }))),
     h("div", { class: "grid two" }, [1, 2].map(() => h("div", { class: "skeleton", style: { height: "290px" } }))));
 }
 

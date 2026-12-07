@@ -1,6 +1,11 @@
 # Database schema
 
-All of it is in `supabase/migrations/001_init.sql` (safe to re-run). Postgres 16 on Supabase.
+`supabase/migrations/001_init.sql`, then `002_games.sql` (both safe to re-run). Postgres 16 on Supabase.
+
+**Several games:** every event and typed row has a `game` (e.g. `spin-a-saber`; lowercase letters,
+digits, dashes; checked by the database). Every `dash_*` function takes `p_game` (default
+`spin-a-saber`) and only reads that game's rows. `002_games.sql` is generated from 001 by
+`tools/make_002.py`, so the two never drift apart.
 
 ## Tables
 

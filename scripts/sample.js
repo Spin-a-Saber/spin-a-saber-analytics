@@ -44,7 +44,7 @@ function opensBetween(from, to, n) {
 }
 
 export function sample(name, p) {
-  seed = 7 + (name.length * 31); // stable per page
+  seed = 7 + name.length * 31 + (Math.floor(new Date(p.from ?? 0).getTime() / 3600000) % 97); // stable per page and period
   const to = new Date(p.to ?? Date.now()).getTime();
   const from = new Date(p.from ?? to - 86400000).getTime();
   const { step, out, ms } = buckets(from, to);

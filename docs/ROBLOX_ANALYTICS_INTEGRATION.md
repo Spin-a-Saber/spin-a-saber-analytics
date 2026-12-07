@@ -14,6 +14,13 @@ How Spin a Saber's servers send data to the dashboard. Already installed in the 
 
 Backups of the three changed scripts: `ServerStorage.AnalyticsBackups_7Dec.*__beforeCollector`.
 
+## Games
+
+`Collector.GAME = "spin-a-saber"` names the game on the dashboard. For another Outer Rim game:
+copy `AnalyticsCollector` (and the forwarding calls it needs) into that game, set `Collector.GAME`
+to a new id (e.g. `"nightshift"`), add the same id to `scripts/games.js` on the website, and give
+that game the same `sas_ingest_key` Secret. Its pages appear under the game switcher.
+
 ## Switching it on
 
 1. Supabase guide steps 6–8 (function deployed, `INGEST_KEY` set, Roblox Secret `sas_ingest_key` made

@@ -93,6 +93,9 @@ export function validateBatch(body, nowSeconds) {
   if (body.v !== 1) return { ok: false, error: "unsupported version" };
   if (!str(body.server, 64) || !/^[\w-]+$/.test(body.server)) return { ok: false, error: "bad server id" };
   if (body.env !== "live" && body.env !== "studio") return { ok: false, error: "bad env" };
+  // which game sent it (Outer Rim Development runs several); older builds of Spin a Saber send none
+  const game = body.game ?? "spin-a-saber";
+  if (typeof game !== "string" || !/^[a-z0-9][a-z0-9-]{1,39}$/.test(game)) return { ok: false, error: "bad game id" };
   if (!int(body.placeVersion, 0, 1e9)) return { ok: false, error: "bad placeVersion" };
   if (!Array.isArray(body.events) || body.events.length === 0) return { ok: false, error: "no events" };
   if (body.events.length > LIMITS.events) return { ok: false, error: "too many events" };
@@ -112,7 +115,7 @@ export function validateBatch(body, nowSeconds) {
     seen.add(e.id.toLowerCase());
     events.push({ id: e.id.toLowerCase(), type: e.type, ts: e.ts, p });
   }
-  return { ok: true, batch: { server: body.server, env: body.env, placeVersion: body.placeVersion, events }, rejected };
+  return { ok: true, batch: { server: body.server, env: body.env, game, placeVersion: body.placeVersion, events }, rejected };
 }
 
 // constant-time string comparison for the ingest key

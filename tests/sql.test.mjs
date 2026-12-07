@@ -18,6 +18,8 @@ await db.exec(`
 await db.exec(readFileSync(new URL("../supabase/migrations/001_init.sql", import.meta.url), "utf8"));
 // run it twice: the migration must be safe to re-run
 await db.exec(readFileSync(new URL("../supabase/migrations/001_init.sql", import.meta.url), "utf8"));
+// 002 (several games) on top, also twice
+for (let i = 0; i < 2; i++) await db.exec(readFileSync(new URL("../supabase/migrations/002_games.sql", import.meta.url), "utf8"));
 
 const admin = randomUUID(), stranger = randomUUID();
 await db.query("insert into auth.users values ($1, 'liam@example.com'), ($2, 'someone@example.com')", [admin, stranger]);
@@ -112,10 +114,10 @@ const pr = await call("dash_progression");
 assert.equal(pr.levels[0].level, 5);
 assert.equal(pr.salvage[0].count, 3);
 
-const evs = (await db.query(`select public.dash_events($1::timestamptz, $2::timestamptz, 'live', 'progress', null, null, 2, 0) as r`, [from, to])).rows[0].r;
+const evs = (await db.query(`select public.dash_events($1::timestamptz, $2::timestamptz, 'live', p_type => 'progress', p_limit => 2, p_offset => 0) as r`, [from, to])).rows[0].r;
 assert.equal(evs.total, 4, "type prefix filter");
 assert.equal(evs.rows.length, 2, "page size");
-const found = (await db.query(`select public.dash_events($1::timestamptz, $2::timestamptz, 'live', null, null, 'LAUNCH', 50, 0) as r`, [from, to])).rows[0].r;
+const found = (await db.query(`select public.dash_events($1::timestamptz, $2::timestamptz, 'live', p_search => 'LAUNCH') as r`, [from, to])).rows[0].r;
 assert.equal(found.total, 1, "search");
 
 const sv = await call("dash_servers");
@@ -126,6 +128,19 @@ await db.query("select public.log_admin_action('export', '{\"page\":\"events\"}'
 assert.equal((await db.query("select public.dash_audit(10) as r")).rows[0].r[0].action, "export");
 
 await assert.rejects(db.query("select public.purge_old_events(7)"), /at least 30 days/);
+
+// a second game: its data stays out of Spin a Saber's pages and shows under its own id
+const before = (await call("dash_overview")).totals.joins;
+await db.query("select public.ingest_batch('job-9', 'live', 1, $1::jsonb, 'nightshift')", [JSON.stringify([
+  ev("session.join", { newPlayer: true, firstToday: true, firstThisWeek: true, firstThisMonth: true }, 30),
+  ev("relic.open", { cache: "drift", saber: "a", rarity: "Common", currency: "credits", cost: 1, isNew: false, notable: false }, 30),
+])]);
+assert.equal((await call("dash_overview")).totals.joins, before, "another game's joins don't count for Spin a Saber");
+const other = await call("dash_overview", ", 'nightshift'");
+assert.equal(other.totals.joins, 1, "the other game's own page sees its join");
+assert.equal(other.totals.openings, 1);
+assert.equal((await db.query("select count(*)::int n from public.relic_openings where game = 'nightshift'")).rows[0].n, 1, "typed tables carry the game");
+await assert.rejects(db.query("insert into public.events (id, type, ts, server_id, env, game, severity, payload) values (gen_random_uuid(), 'x', now(), 's', 'live', 'Bad Game!', 'info', '{}')"), /check/i, "game ids are checked");
 
 // the public roles: no table access at all, no ingestion, and anonymous callers get nothing
 await db.query("set role authenticated");

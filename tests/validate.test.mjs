@@ -56,3 +56,9 @@ assert.equal(sameKey("abc", "abd"), false);
 assert.equal(sameKey("", ""), false, "an empty key never matches");
 assert.equal(sameKey("abc", "abcd"), false);
 console.log("validate: all checks passed");
+
+// game id: optional (defaults to Spin a Saber), checked when given
+assert.equal(validateBatch(base([good]), now).batch.game, "spin-a-saber");
+assert.equal(validateBatch({ ...base([ev("reward.streak", { day: 1 })]), game: "nightshift" }, now).batch.game, "nightshift");
+assert.equal(validateBatch({ ...base([ev("reward.streak", { day: 1 })]), game: "Night Shift!" }, now).ok, false);
+console.log("validate: game id checks passed");

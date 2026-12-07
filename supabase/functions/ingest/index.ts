@@ -1,4 +1,5 @@
-// Supabase Edge Function "ingest": receives analytics batches from Spin a Saber's Roblox servers.
+// Supabase Edge Function "ingest": receives analytics batches from Outer Rim Development's Roblox games
+// (each batch names its game; Spin a Saber's first builds send none and default to it).
 //
 // Deploy (see docs/SUPABASE_SETUP_GUIDE.md): the function must be deployed WITHOUT JWT checks
 // (Roblox servers have no Supabase login), because it does its own check: the `key` query
@@ -52,6 +53,7 @@ Deno.serve(async (req: Request) => {
     p_env: batch.env,
     p_place_version: batch.placeVersion,
     p_events: batch.events,
+    p_game: batch.game,
   });
   if (stored.error) {
     console.error("ingest_batch failed", stored.error.message);

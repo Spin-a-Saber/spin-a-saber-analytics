@@ -1,8 +1,9 @@
-// App shell: sign-in, the admin check, sidebar navigation, the time-range and environment
-// controls, and page loading with loading / empty / error states.
+// App shell: sign-in, the admin check, the game switcher, sidebar navigation, the time-range
+// and environment controls, and page loading with loading / empty / error states.
 import { DEMO, audit, load, supabase } from "./api.js";
 import { REFRESH_SECONDS } from "./config.js";
 import { destroyAll } from "./charts.js";
+import { GAMES } from "./games.js";
 import { ago, errorState, h, skeleton, svgIcon, toast } from "./ui.js";
 
 const PAGES = [
@@ -13,12 +14,15 @@ const PAGES = [
   { id: "progression", label: "Progression", icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { id: "events", label: "Event log", icon: "M4 6h16M4 12h16M4 18h10" },
   { id: "servers", label: "Servers", icon: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01" },
-  { id: "access", label: "Access log", icon: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" },
+  { id: "access", label: "Access log", icon: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z", studio: true },
 ];
 const RANGES = [["24h", 86400000, "24 hours"], ["7d", 7 * 86400000, "7 days"], ["30d", 30 * 86400000, "30 days"]];
 
 const app = document.getElementById("app");
-const state = { range: "24h", from: null, to: null, env: "live", page: "overview", email: "", timer: null, lookup: null };
+const remembered = (() => { try { return localStorage.getItem("ord.game"); } catch { return null; } })();
+const state = { range: "24h", from: null, to: null, env: "live", page: "overview", email: "", timer: null, lookup: null,
+  game: GAMES.find((g) => g.id === remembered) ?? GAMES[0] };
+const pagesFor = (game) => PAGES.filter((p) => p.studio || game.pages.includes(p.id));
 
 // ------------------------------------------------------------------ sign-in
 async function start() {
@@ -49,8 +53,9 @@ function signIn(message = "") {
     },
   }, h("label", {}, "Email", email), h("label", {}, "Password", pass), err, go);
   app.replaceChildren(h("div", { class: "gate" }, h("div", { class: "panel" },
-    h("div", { class: "brand", style: { borderBottom: "0", padding: "0" } }, emblem(), h("div", {}, h("div", { class: "brand-name" }, "Spin a Saber"), h("div", { class: "brand-sub" }, "Developer analytics"))),
-    h("p", { class: "dim" }, "Sign in with the developer account added in Supabase. Accounts can't be created from this page."), form)));
+    h("img", { class: "gate-logo", src: "assets/ord-logo.png", alt: "Outer Rim Development" }),
+    h("h1", {}, "Studio analytics"),
+    h("p", { class: "dim" }, "Sign in with your developer account. Accounts are added by the studio owner in Supabase."), form)));
   email.focus();
 }
 
@@ -77,27 +82,66 @@ async function signOut() {
 }
 
 // ------------------------------------------------------------------ shell
-function emblem() {
-  return h("img", { src: "assets/emblem.svg", width: 32, height: 32, alt: "" });
+const tile = (g) => h("span", { class: "game-tile", "aria-hidden": "true" }, g.tile);
+
+// current game + a menu of every game; the last row keeps a place for the next one
+function gameSwitch() {
+  const wrap = h("div", { class: "game-switch" });
+  const close = () => { wrap.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  const btn = h("button", { class: "game-btn", "aria-haspopup": "true", "aria-expanded": "false",
+    onclick: () => { const open = wrap.classList.toggle("open"); btn.setAttribute("aria-expanded", String(open)); } },
+    tile(state.game), h("span", {}, h("div", { class: "game-name" }, state.game.name), h("div", { class: "game-meta" }, GAMES.length === 1 ? "1 game" : GAMES.length + " games")),
+    h("span", { class: "chev", "aria-hidden": "true" }, "⌄"));
+  const menu = h("div", { class: "game-menu", role: "menu" },
+    GAMES.map((g) => h("button", { role: "menuitem", "aria-current": String(g.id === state.game.id), onclick: () => { close(); pickGame(g); } },
+      tile(g), h("span", { class: "game-name" }, g.name))),
+    h("button", { role: "menuitem", disabled: true }, h("span", { class: "game-tile soon", "aria-hidden": "true" }, "+"),
+      h("span", {}, h("div", { class: "game-name dim" }, "Next game"), h("div", { class: "game-meta" }, "Add it in scripts/games.js"))));
+  wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") { close(); btn.focus(); } });
+  document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) close(); });
+  wrap.append(btn, menu);
+  return wrap;
+}
+
+function pickGame(g) {
+  if (g.id === state.game.id) return;
+  state.game = g;
+  state.lookup = null;
+  try { localStorage.setItem("ord.game", g.id); } catch { /* private mode: just not remembered */ }
+  buildSidebar();
+  if (!pagesFor(g).some((p) => p.id === state.page)) location.hash = "#/overview";
+  route();
+}
+
+function navLink(p) {
+  const a = h("a", { href: "#/" + p.id, "data-page": p.id }, svgIcon(p.icon), p.label);
+  a.addEventListener("click", () => sidebar.classList.remove("open"));
+  return a;
 }
 
 let sidebar, main, head, content, updated;
-function shell() {
-  sidebar = h("nav", { class: "sidebar", "aria-label": "Sections" },
-    h("div", { class: "brand" }, emblem(), h("div", {}, h("div", { class: "brand-name" }, "Spin a Saber"), h("div", { class: "brand-sub" }, "Developer analytics"))),
-    h("div", { class: "nav" }, PAGES.map((p) => {
-      const a = h("a", { href: "#/" + p.id, "data-page": p.id }, svgIcon(p.icon), p.label);
-      a.addEventListener("click", () => sidebar.classList.remove("open"));
-      return a;
-    })),
+function buildSidebar() {
+  const pages = pagesFor(state.game);
+  sidebar.replaceChildren(
+    h("div", { class: "brand" }, h("img", { src: "assets/ord-logo.png", alt: "Outer Rim Development", height: 30 }), h("div", { class: "brand-sub" }, "Studio analytics")),
+    gameSwitch(),
+    h("div", { class: "nav-label" }, state.game.name),
+    h("div", { class: "nav" }, pages.filter((p) => !p.studio).map(navLink)),
+    h("div", { class: "nav-label" }, "Studio"),
+    h("div", { class: "nav" }, pages.filter((p) => p.studio).map(navLink)),
     h("div", { class: "sidebar-foot" },
-      DEMO ? "Sample mode" : h("div", { title: state.email }, state.email),
+      DEMO ? h("div", {}, "Sample mode") : h("div", { class: "who", title: state.email }, state.email),
       DEMO ? null : h("button", { class: "btn", onclick: signOut }, "Sign out")));
+}
+
+function shell() {
+  sidebar = h("nav", { class: "sidebar", "aria-label": "Sections" });
+  buildSidebar();
   head = h("header", { class: "page-head" });
   content = h("div", { id: "content" });
   updated = h("span", { class: "updated" });
   main = h("main", { class: "main" },
-    DEMO ? h("div", { class: "banner", role: "note" }, h("strong", {}, "Sample data"), "Nothing here comes from the game yet. Connect Supabase in scripts/config.js (see the setup guide) to see real numbers.") : null,
+    DEMO ? h("div", { class: "banner", role: "note" }, h("strong", {}, "Sample data"), "Nothing here comes from a game yet. Connect Supabase in scripts/config.js (see the setup guide) to see real numbers.") : null,
     head, content);
   app.replaceChildren(h("div", { class: "shell" }, sidebar, main));
   window.addEventListener("hashchange", route);
@@ -137,7 +181,7 @@ function range() {
 async function lookup() {
   if (state.lookup) return state.lookup;
   const now = new Date();
-  const d = await load("dash_sabers", { from: new Date(now - 3600000), to: now, env: state.env });
+  const d = state.game.pages.includes("sabers") ? await load("dash_sabers", { from: new Date(now - 3600000), to: now, env: state.env, game: state.game.id }) : null;
   const rarity = {};
   for (const r of d?.rarities ?? []) rarity[r[0]] = { name: r[1], order: r[2], color: r[3] };
   const saber = {};
@@ -159,8 +203,11 @@ async function lookup() {
 
 function route() {
   const id = (location.hash.match(/^#\/([\w-]+)/) || [])[1] || "overview";
-  state.page = PAGES.some((p) => p.id === id) ? id : "overview";
-  for (const a of sidebar.querySelectorAll("a")) a.toggleAttribute("aria-current", a.dataset.page === state.page) && a.setAttribute("aria-current", "page");
+  state.page = pagesFor(state.game).some((p) => p.id === id) ? id : "overview";
+  for (const a of sidebar.querySelectorAll(".nav a")) {
+    if (a.dataset.page === state.page) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
   render();
 }
 
@@ -171,13 +218,16 @@ async function render() {
   const mod = await import(`./pages/${state.page}.js`);
   const page = mod.default;
   head.replaceChildren(h("div", {}, h("h1", {}, page.title), h("p", {}, page.description)), controls());
-  document.title = page.title + " · Spin a Saber analytics";
+  document.title = `${page.title} · ${state.game.name} · Outer Rim Development`;
   if (!content.firstChild || content.dataset.page !== state.page) {
     destroyAll();
     content.replaceChildren(skeleton());
   }
   try {
-    const ctx = { ...range(), env: state.env, load, lookup: await lookup(), audit, refresh: render };
+    // every game page reads only its own game's data; studio pages (access log) don't take one
+    const game = state.game;
+    const gameLoad = (name, params) => load(name, name === "dash_audit" ? params : { ...params, game: game.id });
+    const ctx = { ...range(), env: state.env, game, load: gameLoad, lookup: await lookup(), audit, refresh: render };
     const node = await page.render(ctx);
     if (token !== renderToken) return;
     destroyAll();

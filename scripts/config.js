@@ -2,7 +2,7 @@
 // browser call the dashboard functions, and every one of them checks that the signed-in
 // account is in the admins table. Never put the service-role key or the ingest key here.
 // Fill them in from Supabase: Project Settings > API (see docs/SUPABASE_SETUP_GUIDE.md).
-export const SUPABASE_URL = "https://mzvpfiebebwvqfokrerq.supabase.co"; // e.g. "https://mzvpfiebebwvqfokrerq.supabase.co/rest/v1/"
+export const SUPABASE_URL = "https://mzvpfiebebwvqfokrerq.supabase.co"; // the Project URL only, without /rest/v1/
 export const SUPABASE_ANON_KEY = "sb_publishable__f-CnFcOwktPpmUj1C7rtA_WZhkjhHN"; // the "anon public" key
 
 // How often open pages refresh their numbers (seconds). Pages also refresh on demand.

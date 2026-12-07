@@ -21,7 +21,7 @@ export default {
         metric("Credits spent", cash(t.credits_out), `${pct(t.credits_out, t.credits_in)} of what was earned`),
         metric("Net Credits", (net < 0 ? "-" : "") + cash(Math.abs(net)), net > 0 ? "more is staying in the economy" : "more is leaving than coming in"),
         metric("Shards in / out", `${short(t.shards_in)} / ${short(t.shards_out)}`),
-        metric("Held by players online", cash(t.credits_online), `${whole(t.players_online)} players · average ${cash(t.mean_online)}`),
+        metric("Held by players online", cash(t.credits_online), `${whole(t.players_online)} players, average ${cash(t.mean_online)}`),
         metric("Robux spent", whole(t.robux), `${whole(t.purchases)} purchases`)),
       h("div", { class: "grid two" },
         panel("Credits over time", "Earned vs spent per " + d.step, lineChart(labels, [{ label: "Earned", data: d.series.map((p) => p.credits_in) }, { label: "Spent", data: d.series.map((p) => p.credits_out) }], { format: cash })),

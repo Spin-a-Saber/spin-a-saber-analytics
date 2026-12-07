@@ -28,6 +28,8 @@ you're an admin.
 
 1. Left menu → **SQL Editor** → **New query**.
 2. Open `supabase/migrations/001_init.sql` from this folder, copy all of it, paste it in, press **Run**.
+   Then do the same with `supabase/migrations/002_games.sql` (it adds a game to every row, for
+   Outer Rim Development's later games).
 3. You should see "Success. No rows returned". It's safe to run again later.
 
 ## 3. Turn off public sign-ups
@@ -147,3 +149,14 @@ To run it daily: **Integrations** → **Cron** → enable → new job, schedule 
 Make a new key (step 7), set it in Supabase **and** the Roblox Secret, then restart live servers
 (**Shut down all servers** on the Creator Dashboard). Batches sent between the two changes are refused
 (401) and dropped, so change both within a minute or two.
+
+## Already set up before the Outer Rim redesign?
+
+Two steps, in this order:
+
+1. **SQL Editor** → **New query** → paste all of `supabase/migrations/002_games.sql` → **Run**. Your
+   existing data is kept and marked as Spin a Saber.
+2. Redeploy the function so it accepts the game id: `npx supabase functions deploy ingest --no-verify-jwt`.
+
+Then upload the new website files. Your `scripts/config.js` doesn't change.
+

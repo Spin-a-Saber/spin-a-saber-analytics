@@ -5,25 +5,33 @@ looks off. Plain HTML/CSS/JS modules (no build step), Chart.js 4, supabase-js 2.
 
 ## Look
 
-Dark workshop feel matching the game's forge-and-relic world, without copying any franchise:
+Branded for **Outer Rim Development** (7 Dec 2026), from the studio logo and the reference
+dashboards Liam supplied: near-black like the logo, soft graphite cards with large rounded corners,
+pill controls, heavy grotesk headings, mono numbers, hatched "empty" tracks.
 
 | Token | Value | Use |
 |---|---|---|
-| Background | `#121416` | page |
-| Panel | `#1a1d21` (+ `#20242a`, `#272c33`) | cards, hover, tooltips |
-| Bronze | `#a9824b` | panel corner brackets, bars |
-| Gold | `#d9a441` | active states, brand |
-| Text | `#dcd8cf` / dim `#a7a49c` / muted `#7f848b` | |
-| Status | good `#0aac23`, warning `#fbb315`, error `#c8453b` | only for state, always with words |
-| Chart series | `#d28e05`, `#338ced`, `#e24d8b`, `#9887ef`, `#00a888`, `#e76624` | fixed order, checked for colour-blind separation on the dark panel |
-| Fonts | Chakra Petch (headings, numbers), Barlow (text) | |
+| Background | `#0a0a0a` | page (the logo's black) |
+| Card | `#1a1a1a` → `#151515` (top to bottom), raised `#202020` / `#2a2a2a` | cards, menus, hover |
+| Lines | white at 6% / 12% | card borders, table rules |
+| Text | `#f3f3f1` / dim `#a5a5a2` / muted `#6f6f6c` | |
+| Accent | `#ffcc1f` | sample-data tag, focus rings, sort arrows only |
+| Status | good `#3ccf6d`, down `#ef4a3a`, warning `#fbb315` | change badges (always with ↑/↓ and a sign) |
+| Chart series | `#d28e05`, `#338ced`, `#e8552a`, `#00a888`, `#9887ef`, `#e24d8b` | fixed order, checked for colour-blind separation on the card colour |
+| Hatching | 135° white lines at 7% | empty part of blocks, bars, gauges; area under the first line |
+| Radii | cards 22 px, inner 14 px, controls fully round | |
+| Fonts | Archivo (everything, 800 for titles, like the logo's heavy letters), Geist Mono (numbers) | |
 
-Panels have bronze bracket corners, like the in-game plaques. The one signature element is the
-**rarity spectrum** on the Overview: a single band split by rarity in the game's own rarity colours,
-showing what players actually pulled.
+The logo sits at the top of the sidebar (`assets/ord-logo.png`, white on transparent, cut from the
+supplied image); the planet mark alone is the favicon.
 
-Rarity colours always come from the game's config, so a new tier or colour change shows up without
-touching the website.
+**Several games.** Under the logo is the game switcher: the current game's tile and name, a menu
+of every game in `scripts/games.js`, and a "Next game" placeholder row. The sidebar lists that
+game's pages, then the studio's own pages (Access log). The chosen game is remembered per browser.
+
+**Overview** compares every count with the period of the same length just before (↑ +12% / ↓ −4%
+badges), shows players online as a gauge against the range's peak, and next-day / week-later
+returns as tall blocks on hatched tracks. Each card with a detail page has a round ↗ button to it.
 
 ## Pages
 
@@ -71,6 +79,7 @@ turns animations off. Under 860 px the sidebar becomes a **Menu** button and gri
 index.html            CSP, fonts, Chart.js (pinned + integrity), app
 styles/main.css       all styling
 scripts/config.js     the two public Supabase values (empty = sample mode)
+scripts/games.js      the studio's games and which pages each has
 scripts/api.js        sign-in client, dashboard calls, access log
 scripts/app.js        sign-in gate, admin check, sidebar, controls, router
 scripts/ui.js         DOM helpers (text only, never innerHTML), formatting, tables, CSV

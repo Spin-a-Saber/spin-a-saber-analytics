@@ -1,7 +1,8 @@
-# Spin a Saber — developer analytics
+# Outer Rim Development — studio analytics
 
-A private dashboard for Spin a Saber: players, economy, relic openings, sabers, progression, an
-event log and server health. Data comes straight from the game's servers into a Supabase database;
+A private dashboard for Outer Rim Development's Roblox games, starting with Spin a Saber: players,
+economy, relic openings, sabers, progression, an event log and server health. Each game's data is
+kept apart and picked with the game switcher; add a game in `scripts/games.js`. Data comes straight from the game's servers into a Supabase database;
 the website is static files on GitHub Pages and shows data only to admin accounts you create.
 
 No player identity is collected: no usernames, display names or UserIds.
@@ -30,6 +31,8 @@ To look at it right now: `python -m http.server 8000` in this folder, then open
 ```
 index.html, styles/, scripts/, assets/   the website (static, no build)
 supabase/migrations/001_init.sql          tables, security, dashboard functions
+supabase/migrations/002_games.sql         a game on every row (run after 001)
+tools/make_002.py                         regenerates 002 from 001
 supabase/functions/ingest/                the endpoint the game posts to
 roblox/AnalyticsCollector.lua             copy of the module installed in the place
 tests/                                    npm install && npm test (database, validation, a real Studio batch)

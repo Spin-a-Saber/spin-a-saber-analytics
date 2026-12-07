@@ -56,3 +56,17 @@ do the Supabase guide; the last section is that checklist.
 4. Sign in with a second, non-admin account → "No access".
 5. Publish. Next day compare the website's numbers with the Discord report for the same hour.
 6. After a few days of matching numbers: `Analytics.DISCORD_REPORT = false`.
+
+## Outer Rim Development redesign — 7 December 2026 (evening)
+
+| Check | Evidence |
+|---|---|
+| `002_games.sql` runs twice on top of 001; every earlier check still passes through the new functions | `tests/sql.test.mjs` |
+| A second game's join and opening don't change Spin a Saber's totals, and show under their own game id; typed tables carry the game; bad game ids are refused by the database | same |
+| The ingest validator defaults a missing game to `spin-a-saber` and refuses bad ids | `tests/validate.test.mjs` |
+| All 8 pages render in the new design at 1440 px and 390 px, no console errors; game menu opens/closes (Escape), saber drawer, active nav state | headless Chrome with the real fonts |
+| Chart colours re-checked for the new card colour: all six checks pass | dataviz palette validator |
+| Studio: `Collector.GAME = "spin-a-saber"` added and sent with each batch (older function ignores it, so publishing first is safe) | Studio edit |
+
+Not checked: the new pages against your live Supabase (run `002_games.sql` and redeploy the
+function first, or the pages will show "Couldn't load this page"); a second real game.

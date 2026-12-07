@@ -2,7 +2,7 @@ import { chip, debounce, downloadCsv, empty, h, panel, when } from "../ui.js";
 
 const TYPES = ["", "session", "relic.open", "currency.flow", "progress", "gear", "reward", "purchase", "server.heartbeat", "error", "config.snapshot"];
 const SEV = ["", "info", "notable", "warning", "error"];
-const sevColor = { error: "var(--red)", warning: "var(--warning)", notable: "var(--gold)", info: "var(--muted)" };
+const sevColor = { error: "var(--red)", warning: "var(--warning)", notable: "var(--s1)", info: "var(--muted)" };
 const filters = { type: "", severity: "", search: "", page: 0 };
 const SIZE = 50;
 

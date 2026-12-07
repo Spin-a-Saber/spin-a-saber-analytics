@@ -26,6 +26,9 @@ local Collector = {}
 
 -- Your function's address: "https://<project-ref>.supabase.co/functions/v1/ingest". Empty = off.
 Collector.URL = ""
+-- Which game this is on the Outer Rim Development dashboard (lowercase letters, digits, dashes).
+-- Copying this module into another game: change it there.
+Collector.GAME = "spin-a-saber"
 local SECRET = "sas_ingest_key"
 
 local STUDIO = RunService:IsStudio()
@@ -86,7 +89,7 @@ local function post(events: { any }): string
 		warnOnce("secret", "secret '" .. SECRET .. "' not found - nothing is sent (see ROBLOX_ANALYTICS_INTEGRATION.md)")
 		return "retry"
 	end
-	local okE, body = pcall(HttpService.JSONEncode, HttpService, { v = 1, server = SERVER, env = ENV, placeVersion = game.PlaceVersion, events = events })
+	local okE, body = pcall(HttpService.JSONEncode, HttpService, { v = 1, game = Collector.GAME, server = SERVER, env = ENV, placeVersion = game.PlaceVersion, events = events })
 	if not okE then
 		warnOnce("encode", "a batch couldn't be encoded and was dropped: " .. tostring(body))
 		return "drop"

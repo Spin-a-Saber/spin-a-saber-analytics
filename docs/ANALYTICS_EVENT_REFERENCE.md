@@ -12,6 +12,7 @@ not listed here are **dropped**.
 ```json
 {
   "v": 1,
+  "game": "spin-a-saber",            // optional; Spin a Saber's first builds send none
   "server": "<game.JobId, or studio-<guid>>",
   "env": "live" | "studio",
   "placeVersion": 123,
